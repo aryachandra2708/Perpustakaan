@@ -1,7 +1,6 @@
 <?php
 
 require_once ('koneksi.php');
-require_once ('auth.php');
 
 // 1. Cek apakah ada parameter 'id' di URL
 if (!isset($_GET['id']) || empty($_GET['id'])) {

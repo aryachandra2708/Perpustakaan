@@ -1,80 +1,95 @@
 <?php
+
 session_start();
-require_once "koneksi.php";
-require_once "auth.php";
 
-$sql = "SELECT id, no_anggota, nama_lengkap, email, no_hp, jenis_anggota, alamat
-        FROM anggota
-        ORDER BY id DESC";
+require_once ('koneksi.php');
+require_once ('auth.php');
+$hasil = mysqli_query($koneksi, "SELECT * FROM anggota");
 
-$result = mysqli_query($koneksi, $sql);
-$anggota_list = array();
-
-if ($result) {
-    // MYSQLI_ASSOC menghasilkan array asosiatif per baris (nama kolom sebagai key)
-    $anggota_list = mysqli_fetch_all($result, MYSQLI_ASSOC);
-    mysqli_free_result($result);
-} else {
-    $error_db = mysqli_error($koneksi);
-}
-
-mysqli_close($koneksi);
 ?>
+
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<title>Daftar Anggota Perpustakaan</title>
-<style>
-    body { font-family: Arial, sans-serif; margin: 40px; }
-    h1 { color: #1f3864; }
-    table { border-collapse: collapse; width: 100%; margin-top: 16px; }
-    th, td { border: 1px solid #ccc; padding: 8px 10px; text-align: left; }
-    th { background: #f0f4f8; }
-    .gagal { background: #fdecea; border-left: 5px solid #c0392b; padding: 10px; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>data mahasiswa</title>
+    
+    <style>
+        body{
+            font-family: arial;
+        }
+        table {
+            border-collapse: collapse;
+        }
+        
+        th {
+            padding: 10px;
+            background-color: blue;
+            color: #cccccc;
+        }
+        td{
+            padding: 5px;
+        }
+    </style>
 </head>
+
 <body>
-    <h2>Selamat datang <?= $_SESSION['username']?></h2>
-<h1>Daftar Anggota Perpustakaan</h1>
-<p><a href="form_anggota.php">+ Tambah Anggota Baru</a></p>
-
-<form action="logout.php" method="POST" style="display:inline;"
-        onsubmit="return confirm('Yakin ingin logout?');">
-        <button type="submit">Logout</button>
-    </form>
-
-<?php if (!empty($error_db)) { ?>
-    <p class="gagal">Gagal mengambil data: <?php echo htmlspecialchars($error_db); ?></p>
-<?php } elseif (empty($anggota_list)) { ?>
-    <p>Belum ada data anggota terdaftar.</p>
-<?php } else { ?>
-    <table>
+    <h2>Selama Datang <?= $_SESSION['username']?></h2>
+    <h1>Data Mahasiswa</h1>
+    <a href="form_anggota.php">
+        <button>Tambah Anggota</button>
+    </a>
+    <form action="logout.php" method="POST" style="display:inline;"
+    onsubmit="return confirm('Yakin Ingin Logout?');">
+    <button type="submit">Logout</button>
+</form>
+    <table border="1">
         <thead>
             <tr>
-                <th>No</th>
-                <th>Nomor Anggota</th>
-                <th>Nama Lengkap</th>
-                <th>Email</th>
-                <th>Nomor HP</th>
-                <th>Jenis Anggota</th>
-                <th>Alamat</th>
+                <th>id</th>
+                <th>no_angggota</th>
+                <th>nama_lengkap</th>
+                <th>email</th>
+                <th>no_hp</th>
+                <th>jenis_anggota</th>
+                <th>alamat</th>
+                <th>edit</th>
+                <th>hapus</th>
             </tr>
         </thead>
         <tbody>
-            <?php foreach ($anggota_list as $index => $row) { ?>
+            <?php
+            $no = 1;
+            ?>
+            <?php
+            while ($row = mysqli_fetch_assoc($hasil)) {
+                ?>
                 <tr>
-                    <td><?php echo $index + 1; ?></td>
-                    <td><?php echo htmlspecialchars($row["no_anggota"]); ?></td>
-                    <td><?php echo htmlspecialchars($row["nama_lengkap"]); ?></td>
-                    <td><?php echo htmlspecialchars($row["email"]); ?></td>
-                    <td><?php echo htmlspecialchars($row["no_hp"]); ?></td>
-                    <td><?php echo htmlspecialchars($row["jenis_anggota"]); ?></td>
-                    <td><?php echo htmlspecialchars($row["alamat"]); ?></td>
+                    <td><?= $no++; ?></td>
+                    <td><?= htmlspecialchars($row['no_anggota']); ?></td>
+                    <td><?= htmlspecialchars($row['nama_lengkap']); ?></td>
+                    <td><?= htmlspecialchars($row['email']); ?></td>
+                    <td><?= htmlspecialchars($row['no_hp']); ?></td>
+                    <td><?= htmlspecialchars($row['jenis_anggota']); ?></td>
+                    <td><?= htmlspecialchars($row['alamat']); ?></td>
+                    <td>
+                        <a href="edit_anggota.php?id=<?= $row['id']; ?>">
+                            <button type="button">Edit</button>
+                        </a>
+                    </td>
+                    <td>
+                        <form action="hapus.php" method="post" onsubmit="return confirm('Yakin ingin menghapus data ini?');">
+                            <input type="hidden" name="id" value="<?= $row['id']; ?>">
+                            <button type="submit">Hapus</button>
+                        </form>
+                    </td>
                 </tr>
-            <?php } ?>
+            <?php }
+            ; ?>
         </tbody>
     </table>
-<?php } ?>
 </body>
+
 </html>

@@ -1,11 +1,10 @@
 <?php
-
 mysqli_report(MYSQLI_REPORT_OFF);
 
-$host = "localhost";
+$host     = "localhost";
 $username = "root";
 $password = "";
-$database = "db_perpustakaan";
+$database = "db_perpustakaan_pweb";
 
 $koneksi = mysqli_connect($host, $username, $password, $database);
 

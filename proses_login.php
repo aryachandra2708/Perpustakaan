@@ -29,9 +29,9 @@ if ($user && password_verify($password, $user['password'])) {
     header("Location: data.php");
     exit;
 
-}else {
+}
     $_SESSION['login_error'] = "username atau password salah.";
     header("Location: login.php");
     exit;
-}
+
 ?>
