@@ -1,5 +1,7 @@
 <?php
+session_start();
 require_once "koneksi.php";
+require_once "auth.php";
 
 $sql = "SELECT id, no_anggota, nama_lengkap, email, no_hp, jenis_anggota, alamat
         FROM anggota
@@ -33,8 +35,14 @@ mysqli_close($koneksi);
 </style>
 </head>
 <body>
+    <h2>Selamat datang <?= $_SESSION['username']?></h2>
 <h1>Daftar Anggota Perpustakaan</h1>
 <p><a href="form_anggota.php">+ Tambah Anggota Baru</a></p>
+
+<form action="logout.php" method="POST" style="display:inline;"
+        onsubmit="return confirm('Yakin ingin logout?');">
+        <button type="submit">Logout</button>
+    </form>
 
 <?php if (!empty($error_db)) { ?>
     <p class="gagal">Gagal mengambil data: <?php echo htmlspecialchars($error_db); ?></p>
